@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import styles from './styles.module.scss';
 
 interface SmileyyfyNavbarProps {
@@ -31,21 +31,50 @@ function SmileyyfyNavbar({
   onNavigate,
   onToggleTheme,
 }: SmileyyfyNavbarProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
   const nextTheme: 'light' | 'dark' = themeMode === 'dark' ? 'light' : 'dark';
 
   return (
     <header className={`${styles.nav} ${styles[`mode_${themeMode}`] || styles.mode_light}`}>
-      <div className={styles.brand}>
-        <span className={styles.logoMark} aria-hidden="true">
-          😊
-        </span>
-        <div>
-          <div className={styles.brandName}>{brandName}</div>
-          <div className={styles.tagline}>{tagline}</div>
+      <div className={styles.topRow}>
+        <div className={styles.brand}>
+          <span className={styles.logoMark} aria-hidden="true">
+            😊
+          </span>
+          <div>
+            <div className={styles.brandName}>{brandName}</div>
+            <div className={styles.tagline}>{tagline}</div>
+          </div>
+        </div>
+
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className={styles.themeBtn}
+            aria-label={`Switch to ${nextTheme} mode`}
+            onClick={() => onToggleTheme?.(nextTheme)}
+          >
+            {themeMode === 'dark' ? '☀️ Light' : '🌙 Dark'}
+          </button>
+
+          <button
+            type="button"
+            className={styles.menuBtn}
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+            aria-controls="smileyyfy-mobile-nav"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? '✕' : '☰'}
+          </button>
         </div>
       </div>
 
-      <nav className={styles.links} aria-label="Smileyyfy navigation">
+      <nav
+        id="smileyyfy-mobile-nav"
+        className={`${styles.links} ${menuOpen ? styles.linksOpen : ''}`}
+        aria-label="Smileyyfy navigation"
+      >
         {NAV_ITEMS.map((item) => {
           const isActive = activeTab === item.id;
           return (
@@ -54,22 +83,16 @@ function SmileyyfyNavbar({
               type="button"
               aria-current={isActive ? 'page' : undefined}
               className={`${styles.navBtn} ${isActive ? styles.activeBtn : ''}`}
-              onClick={() => onNavigate?.(item.id)}
+              onClick={() => {
+                setMenuOpen(false);
+                onNavigate?.(item.id);
+              }}
             >
               {item.label}
             </button>
           );
         })}
       </nav>
-
-      <button
-        type="button"
-        className={styles.themeBtn}
-        aria-label={`Switch to ${nextTheme} mode`}
-        onClick={() => onToggleTheme?.(nextTheme)}
-      >
-        {themeMode === 'dark' ? '☀️ Light' : '🌙 Dark'}
-      </button>
     </header>
   );
 }
