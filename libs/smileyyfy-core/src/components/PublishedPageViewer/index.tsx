@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import type SmileyyfyPublishedPageData from '../../utils/SmileyyfyPublishedPageData';
+import type SmileyyfyThemeStyle from '../../utils/SmileyyfyThemeStyle';
 import type StorySpriteScene from '../../utils/StorySpriteScene';
 import type FloatingStyleType from '../../utils/FloatingStyleType';
 import defaultBaseTemplates from '../../utils/defaultBaseTemplates';
@@ -14,8 +15,8 @@ interface PublishedPageViewerProps {
   themeMode?: 'light' | 'dark';
   /** @type|json */
   pageData?: SmileyyfyPublishedPageData | string;
-  /** @select|desktop|mobile */
-  viewportMode?: 'desktop' | 'mobile';
+  /** @select|desktop|tablet|mobile */
+  viewportMode?: 'desktop' | 'tablet' | 'mobile';
   /** @type|string */
   initialLanguage?: string;
   /** @type|function */
@@ -41,10 +42,27 @@ const FLOATING_GLYPHS: Record<FloatingStyleType, string[]> = {
 
 const NO_PROMPTS = ['No 🙈', 'Are you sure? 🥺', 'Think again! 💭', 'Can’t catch me! 💨', 'Pretty please? 💖'];
 
+const DEFAULT_THEME_STYLE: SmileyyfyThemeStyle = {
+  fontStyle: 'classic',
+  accentColor: '#ec4899',
+  cardStyle: 'glass',
+  motionIntensity: 'festive',
+  patternOverlay: 'none',
+  viewStyle: 'scroll',
+};
+
 const SAMPLE_PAGE_DATA: SmileyyfyPublishedPageData = {
-  templateId: 'tpl_blush_hearts',
+  templateId: 'tpl_kanchipuram_silk',
   defaultLanguage: 'en',
   languages: defaultLanguages,
+  themeStyle: {
+    fontStyle: 'classic',
+    accentColor: '#d97706',
+    cardStyle: 'glass',
+    motionIntensity: 'festive',
+    patternOverlay: 'glow',
+    viewStyle: 'scroll',
+  },
   blocks: [
     {
       id: 'blk_hero_1',
@@ -60,6 +78,14 @@ const SAMPLE_PAGE_DATA: SmileyyfyPublishedPageData = {
           names: 'ஆரவ் & மீரா',
           subtitle: 'குடும்பத்தாருடன் இணைந்து எங்கள் திருமண விழாவிற்கு அன்புடன் அழைக்கிறோம்',
         },
+      },
+    },
+    {
+      id: 'blk_cartoon_1',
+      type: 'cartoon_scene_anim',
+      data: {
+        scene: 'cartoon_mandap',
+        caption: 'Two Souls, One Auspicious Beginning 🌺',
       },
     },
     {
@@ -92,7 +118,7 @@ function parsePageData(input?: SmileyyfyPublishedPageData | string): SmileyyfyPu
       return SAMPLE_PAGE_DATA;
     }
   }
-  if (typeof input === 'object') {
+  if (typeof input === 'object' && Object.keys(input).length > 0) {
     return input;
   }
   return SAMPLE_PAGE_DATA;
@@ -137,8 +163,120 @@ function CountdownView({ label, targetDate }: { label: string; targetDate: strin
   );
 }
 
+function ViewerCartoonSvg({ scene }: { scene: StorySpriteScene }) {
+  if (scene === 'cartoon_couple') {
+    return (
+      <svg viewBox="0 0 280 116" className={styles.cartoonSvg} aria-hidden="true">
+        <ellipse cx="90" cy="102" rx="24" ry="5" fill="rgba(15,23,42,0.16)" />
+        <ellipse cx="190" cy="102" rx="24" ry="5" fill="rgba(15,23,42,0.16)" />
+        <g className={styles.chibiLeft}>
+          <rect x="74" y="66" width="32" height="30" rx="14" fill="#3b82f6" />
+          <circle cx="90" cy="46" r="21" fill="#fed7aa" stroke="#fff" strokeWidth="2" />
+          <path d="M71 42 C75 24, 105 24, 109 42 Z" fill="#1e293b" />
+          <circle cx="83" cy="47" r="2.6" fill="#1e293b" />
+          <circle cx="97" cy="47" r="2.6" fill="#1e293b" />
+          <ellipse cx="77" cy="52" rx="3.8" ry="2.2" fill="#fb7185" opacity="0.6" />
+          <ellipse cx="103" cy="52" rx="3.8" ry="2.2" fill="#fb7185" opacity="0.6" />
+          <path d="M85 55 Q90 60 95 55" stroke="#7c2d12" strokeWidth="2" strokeLinecap="round" fill="none" />
+        </g>
+        <g className={styles.chibiRight}>
+          <path d="M174 66 L206 66 L212 96 L168 96 Z" fill="#ec4899" />
+          <circle cx="190" cy="46" r="21" fill="#fed7aa" stroke="#fff" strokeWidth="2" />
+          <path d="M168 45 C170 22, 210 22, 212 45 Z" fill="#312e81" />
+          <circle cx="183" cy="47" r="2.6" fill="#1e293b" />
+          <circle cx="197" cy="47" r="2.6" fill="#1e293b" />
+          <ellipse cx="177" cy="52" rx="3.8" ry="2.2" fill="#fb7185" opacity="0.65" />
+          <ellipse cx="203" cy="52" rx="3.8" ry="2.2" fill="#fb7185" opacity="0.65" />
+          <path d="M185 55 Q190 60 195 55" stroke="#7c2d12" strokeWidth="2" strokeLinecap="round" fill="none" />
+        </g>
+        <g className={styles.cartoonHeartPulse}>
+          <path d="M140 50 C140 42, 128 38, 125 47 C122 55, 140 67, 140 67 C140 67, 158 55, 155 47 C152 38, 140 42, 140 50 Z" fill="#f43f5e" />
+        </g>
+      </svg>
+    );
+  }
+  if (scene === 'cartoon_proposal') {
+    return (
+      <svg viewBox="0 0 280 116" className={styles.cartoonSvg} aria-hidden="true">
+        <g className={styles.chibiKneel}>
+          <rect x="74" y="74" width="28" height="24" rx="10" fill="#6366f1" />
+          <circle cx="88" cy="54" r="19" fill="#fed7aa" stroke="#fff" strokeWidth="2" />
+          <path d="M71 49 C75 33, 101 33, 105 49 Z" fill="#1e293b" />
+          <circle cx="83" cy="54" r="2.4" fill="#1e293b" />
+          <circle cx="95" cy="54" r="2.4" fill="#1e293b" />
+          <circle cx="124" cy="62" r="7.5" fill="none" stroke="#f59e0b" strokeWidth="3.2" />
+          <polygon points="124,48 130,54 124,59 118,54" fill="#38bdf8" stroke="#fff" strokeWidth="1" />
+        </g>
+        <g className={styles.chibiJump}>
+          <path d="M176 66 L208 66 L214 96 L170 96 Z" fill="#f43f5e" />
+          <circle cx="192" cy="46" r="20" fill="#fed7aa" stroke="#fff" strokeWidth="2" />
+          <path d="M171 44 C173 21, 211 21, 213 44 Z" fill="#4c1d95" />
+          <text x="180" y="50" fontSize="9">💖</text>
+          <text x="193" y="50" fontSize="9">💖</text>
+        </g>
+        <text x="134" y="32" fontSize="15" className={styles.cartoonSparkle}>✨</text>
+      </svg>
+    );
+  }
+  if (scene === 'cartoon_mandap') {
+    return (
+      <svg viewBox="0 0 280 116" className={styles.cartoonSvg} aria-hidden="true">
+        <path d="M36 102 L36 30 Q140 4 244 30 L244 102" fill="none" stroke="#f59e0b" strokeWidth="5.5" strokeLinecap="round" />
+        <path d="M46 32 Q92 46 140 28 Q188 46 234 32" fill="none" stroke="#f97316" strokeWidth="4.5" strokeDasharray="8 6" />
+        <g className={styles.chibiSwayA}>
+          <rect x="92" y="68" width="30" height="30" rx="10" fill="#fef3c7" stroke="#d97706" strokeWidth="2" />
+          <circle cx="107" cy="50" r="18" fill="#fed7aa" stroke="#fff" strokeWidth="2" />
+          <path d="M91 46 C95 31, 119 31, 123 46 Z" fill="#1e293b" />
+          <circle cx="101" cy="51" r="2.3" fill="#1e293b" />
+          <circle cx="113" cy="51" r="2.3" fill="#1e293b" />
+        </g>
+        <g className={styles.chibiSwayB}>
+          <path d="M156 68 L188 68 L194 98 L150 98 Z" fill="#be123c" stroke="#fbbf24" strokeWidth="2" />
+          <circle cx="172" cy="50" r="18" fill="#fed7aa" stroke="#fff" strokeWidth="2" />
+          <path d="M154 48 C156 29, 188 29, 190 48 Z" fill="#1e1b4b" />
+          <circle cx="172" cy="43" r="2.1" fill="#e11d48" />
+          <circle cx="166" cy="51" r="2.3" fill="#1e293b" />
+          <circle cx="178" cy="51" r="2.3" fill="#1e293b" />
+        </g>
+        <text x="132" y="64" fontSize="14" className={styles.cartoonHeartPulse}>🌺</text>
+      </svg>
+    );
+  }
+  if (scene === 'cartoon_birthday') {
+    return (
+      <svg viewBox="0 0 280 116" className={styles.cartoonSvg} aria-hidden="true">
+        <g className={styles.chibiJump}>
+          <polygon points="102,12 88,34 116,34" fill="#8b5cf6" stroke="#fbbf24" strokeWidth="2" />
+          <rect x="86" y="70" width="32" height="28" rx="12" fill="#0ea5e9" />
+          <circle cx="102" cy="50" r="20" fill="#ffedd5" stroke="#fff" strokeWidth="2" />
+          <circle cx="95" cy="49" r="2.6" fill="#1e293b" />
+          <circle cx="109" cy="49" r="2.6" fill="#1e293b" />
+        </g>
+        <g className={styles.cartoonSparkle}>
+          <rect x="164" y="64" width="52" height="34" rx="8" fill="#f472b6" />
+          <rect x="164" y="64" width="52" height="11" rx="5" fill="#fef3c7" />
+          <rect x="187" y="46" width="6" height="18" rx="2" fill="#38bdf8" />
+          <ellipse cx="190" cy="41" rx="4.5" ry="6.5" fill="#fbbf24" className={styles.flameFlicker} />
+        </g>
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 280 116" className={styles.cartoonSvg} aria-hidden="true">
+      <g className={styles.chibiBabyWalk}>
+        <rect x="56" y="70" width="28" height="22" rx="11" fill="#38bdf8" />
+        <circle cx="70" cy="50" r="19" fill="#ffedd5" stroke="#fff" strokeWidth="2" />
+        <circle cx="63" cy="50" r="2.6" fill="#1e293b" />
+        <circle cx="77" cy="50" r="2.6" fill="#1e293b" />
+      </g>
+      <text x="218" y="84" fontSize="24">🍼</text>
+      <text x="200" y="38" fontSize="15" className={styles.cartoonSparkle}>⭐</text>
+    </svg>
+  );
+}
+
 function SpriteSceneView({
-  scene = 'couple_hands',
+  scene = 'cartoon_couple',
   caption = '',
   leftEmoji = '🤵',
   rightEmoji = '👰',
@@ -159,9 +297,12 @@ function SpriteSceneView({
     return () => window.clearInterval(t);
   }, [playing, scene, spriteSheetUrl]);
 
+  const isCartoon = scene.startsWith('cartoon_');
+
   return (
     <div className={`${styles.spriteBox} ${!playing ? styles.spritePaused : ''}`}>
       <div className={styles.spriteStage} aria-hidden="true">
+        {isCartoon && <ViewerCartoonSvg scene={scene} />}
         {scene === 'couple_hands' && (
           <div className={styles.coupleScene}>
             <span className={styles.leftChar}>{leftEmoji || '🤵'}</span>
@@ -355,6 +496,7 @@ function PublishedPageViewer({
   );
   const defaultLang = snapshot.defaultLanguage || languages[0]?.code || 'en';
   const [activeLang, setActiveLang] = useState<string>(initialLanguage || defaultLang);
+  const [slideIndex, setSlideIndex] = useState<number>(0);
 
   useEffect(() => {
     setActiveLang(initialLanguage || defaultLang);
@@ -364,7 +506,16 @@ function PublishedPageViewer({
     () => defaultBaseTemplates.find((t) => t.id === snapshot.templateId) || defaultBaseTemplates[0],
     [snapshot.templateId]
   );
+
+  const styleCfg: SmileyyfyThemeStyle = {
+    ...DEFAULT_THEME_STYLE,
+    accentColor: template.defaultAccent || DEFAULT_THEME_STYLE.accentColor,
+    ...(snapshot.themeStyle || {}),
+  };
+
   const glyphs = FLOATING_GLYPHS[template.floatingStyle] || FLOATING_GLYPHS.hearts;
+  const floaterCount =
+    styleCfg.motionIntensity === 'off' ? 0 : styleCfg.motionIntensity === 'gentle' ? 6 : 16;
   const blocks = Array.isArray(snapshot.blocks) ? snapshot.blocks : [];
 
   const [acceptedMap, setAcceptedMap] = useState<Record<string, boolean>>({});
@@ -611,8 +762,13 @@ function PublishedPageViewer({
       );
     }
 
-    if (block.type === 'couple_hands_anim' || block.type === 'baby_walk_anim' || block.type === 'story_sprite_anim') {
-      const sceneVal = String(d.scene || 'couple_hands') as StorySpriteScene;
+    if (
+      block.type === 'cartoon_scene_anim' ||
+      block.type === 'couple_hands_anim' ||
+      block.type === 'baby_walk_anim' ||
+      block.type === 'story_sprite_anim'
+    ) {
+      const sceneVal = String(d.scene || 'cartoon_couple') as StorySpriteScene;
       return (
         <SpriteSceneView
           scene={sceneVal}
@@ -661,30 +817,51 @@ function PublishedPageViewer({
     );
   };
 
-  return (
-    <div className={`${styles.outer} ${styles[`mode_${themeMode}`] || styles.mode_light}`}>
-      <div
-        className={`${styles.pageSurface} ${styles[`surf_${template.surfaceKey}`] || styles.surf_blush} ${
-          viewportMode === 'mobile' ? styles.widthMobile : styles.widthDesktop
-        }`}
-      >
-        <div className={styles.floatingLayer} aria-hidden="true">
-          {Array.from({ length: 14 }, (_, i) => (
-            <span
-              key={`${template.id}-${i}`}
-              className={styles.floater}
-              style={{
-                left: `${(i * 31 + 7) % 92}%`,
-                animationDelay: `${(i % 6) * 0.6}s`,
-                animationDuration: `${4.2 + (i % 4)}s`,
-              }}
-            >
-              {glyphs[i % glyphs.length]}
-            </span>
-          ))}
-        </div>
+  const displayedBlocks =
+    styleCfg.viewStyle === 'story_slides' && blocks.length > 0
+      ? [blocks[Math.min(slideIndex, blocks.length - 1)]]
+      : blocks;
 
-        <div className={styles.pageStack}>
+  return (
+    <div
+      className={`${styles.outer} ${styles[`mode_${themeMode}`] || styles.mode_light}`}
+      style={{ '--sm-accent': styleCfg.accentColor } as React.CSSProperties}
+    >
+      <div
+        className={[
+          styles.pageSurface,
+          styles[`surf_${template.surfaceKey}`] || styles.surf_blush,
+          styles[`font_${styleCfg.fontStyle}`] || styles.font_classic,
+          styles[`pat_${styleCfg.patternOverlay}`] || '',
+          styleCfg.viewStyle === 'poster' ? styles.viewPoster : '',
+          viewportMode === 'mobile'
+            ? styles.widthMobile
+            : viewportMode === 'tablet'
+            ? styles.widthTablet
+            : styles.widthDesktop,
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      >
+        {floaterCount > 0 && (
+          <div className={styles.floatingLayer} aria-hidden="true">
+            {Array.from({ length: floaterCount }, (_, i) => (
+              <span
+                key={`${template.id}-${i}`}
+                className={styles.floater}
+                style={{
+                  left: `${(i * 31 + 7) % 92}%`,
+                  animationDelay: `${(i % 6) * 0.6}s`,
+                  animationDuration: `${4.2 + (i % 4)}s`,
+                }}
+              >
+                {glyphs[i % glyphs.length]}
+              </span>
+            ))}
+          </div>
+        )}
+
+        <div className={`${styles.pageStack} ${styleCfg.viewStyle === 'poster' ? styles.posterInner : ''}`}>
           {languages.length > 1 && (
             <div className={styles.langBar} role="group" aria-label="Switch page language">
               {languages.map((lang) => (
@@ -700,8 +877,43 @@ function PublishedPageViewer({
             </div>
           )}
 
-          {blocks.map((block, idx) => (
-            <div key={block.id || `pub_blk_${idx}`} className={styles.blockCard}>
+          {styleCfg.viewStyle === 'story_slides' && blocks.length > 1 && (
+            <div className={styles.slideNavBar}>
+              <button
+                type="button"
+                className={styles.slideBtn}
+                disabled={slideIndex <= 0}
+                onClick={() => setSlideIndex((i) => Math.max(0, i - 1))}
+              >
+                ← Prev
+              </button>
+              <div className={styles.slideDots}>
+                {blocks.map((b, idx) => (
+                  <button
+                    key={b.id || idx}
+                    type="button"
+                    aria-label={`Slide ${idx + 1}`}
+                    className={`${styles.slideDot} ${idx === slideIndex ? styles.activeSlideDot : ''}`}
+                    onClick={() => setSlideIndex(idx)}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                className={styles.slideBtn}
+                disabled={slideIndex >= blocks.length - 1}
+                onClick={() => setSlideIndex((i) => Math.min(blocks.length - 1, i + 1))}
+              >
+                Next →
+              </button>
+            </div>
+          )}
+
+          {displayedBlocks.map((block, idx) => (
+            <div
+              key={block.id || `pub_blk_${idx}`}
+              className={`${styles.blockCard} ${styles[`card_${styleCfg.cardStyle}`] || styles.card_glass}`}
+            >
               {renderBlock(block, idx)}
             </div>
           ))}

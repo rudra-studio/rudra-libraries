@@ -3,6 +3,8 @@ import type SmileyyfyWidgetCategory from '../../utils/SmileyyfyWidgetCategory';
 import type StorySpriteScene from '../../utils/StorySpriteScene';
 import type FloatingStyleType from '../../utils/FloatingStyleType';
 import type StarterPresetType from '../../utils/StarterPresetType';
+import type TemplateCategoryType from '../../utils/TemplateCategoryType';
+import type SmileyyfyThemeStyle from '../../utils/SmileyyfyThemeStyle';
 import type SmileyyfyLanguageOption from '../../utils/SmileyyfyLanguageOption';
 import type SmileyyfyBaseTemplate from '../../utils/SmileyyfyBaseTemplate';
 import type SmileyyfyWidgetField from '../../utils/SmileyyfyWidgetField';
@@ -21,7 +23,7 @@ import styles from './styles.module.scss';
 interface PageCanvasBuilderProps {
   /** @select|light|dark */
   themeMode?: 'light' | 'dark';
-  /** @select|proposal|invitation|birthday|anniversary|baby_shower */
+  /** @select|proposal|invitation|birthday|anniversary|baby_shower|engagement|housewarming */
   starterPreset?: StarterPresetType;
   /** @type|json */
   initialLanguages?: SmileyyfyLanguageOption[];
@@ -51,12 +53,44 @@ const FLOATING_GLYPHS: Record<FloatingStyleType, string[]> = {
 const NO_PROMPTS = ['No 🙈', 'Are you sure? 🥺', 'Think again! 💭', 'Can’t catch me! 💨', 'Pretty please? 💖'];
 
 const PRESET_OPTIONS: { id: StarterPresetType; label: string }[] = [
-  { id: 'proposal', label: '💖 Love Proposal' },
-  { id: 'invitation', label: '👑 Wedding Invite' },
-  { id: 'birthday', label: '🎂 Birthday Bash' },
-  { id: 'anniversary', label: '🥂 Anniversary Gala' },
+  { id: 'invitation', label: '👑 Wedding' },
+  { id: 'proposal', label: '💖 Proposal' },
+  { id: 'birthday', label: '🎂 Birthday' },
+  { id: 'engagement', label: '💍 Engagement' },
+  { id: 'anniversary', label: '🥂 Anniversary' },
   { id: 'baby_shower', label: '🍼 Baby Shower' },
+  { id: 'housewarming', label: '🏡 Housewarming' },
 ];
+
+const TEMPLATE_CATEGORIES: { id: 'all' | TemplateCategoryType; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'wedding', label: '💍 Wedding' },
+  { id: 'proposal', label: '💖 Proposal' },
+  { id: 'birthday', label: '🎂 Birthday' },
+  { id: 'baby', label: '🍼 Baby' },
+  { id: 'festive', label: '🪔 Festive' },
+  { id: 'modern', label: '✨ Modern' },
+];
+
+const ACCENT_SWATCHES = [
+  { hex: '#ec4899', label: 'Rose Pink' },
+  { hex: '#d97706', label: 'Royal Gold' },
+  { hex: '#10b981', label: 'Emerald' },
+  { hex: '#8b5cf6', label: 'Violet' },
+  { hex: '#f43f5e', label: 'Crimson' },
+  { hex: '#0ea5e9', label: 'Ocean Sky' },
+  { hex: '#ea580c', label: 'Marigold' },
+  { hex: '#111827', label: 'Obsidian' },
+];
+
+const DEFAULT_THEME_STYLE: SmileyyfyThemeStyle = {
+  fontStyle: 'classic',
+  accentColor: '#ec4899',
+  cardStyle: 'glass',
+  motionIntensity: 'festive',
+  patternOverlay: 'none',
+  viewStyle: 'scroll',
+};
 
 function isFieldTranslatable(field: SmileyyfyWidgetField): boolean {
   if (typeof field.translatable === 'boolean') return field.translatable;
@@ -102,8 +136,150 @@ function CountdownBlockView({ label, targetDate }: { label: string; targetDate: 
   );
 }
 
+function InlineCartoonSvg({ scene }: { scene: StorySpriteScene }) {
+  if (scene === 'cartoon_couple') {
+    return (
+      <svg viewBox="0 0 280 116" className={styles.cartoonSvg} aria-hidden="true">
+        <ellipse cx="90" cy="102" rx="24" ry="5" fill="rgba(15,23,42,0.16)" />
+        <ellipse cx="190" cy="102" rx="24" ry="5" fill="rgba(15,23,42,0.16)" />
+        <g className={styles.chibiLeft}>
+          <rect x="74" y="66" width="32" height="30" rx="14" fill="#3b82f6" />
+          <circle cx="90" cy="46" r="21" fill="#fed7aa" stroke="#fff" strokeWidth="2" />
+          <path d="M71 42 C75 24, 105 24, 109 42 Z" fill="#1e293b" />
+          <circle cx="83" cy="47" r="2.6" fill="#1e293b" />
+          <circle cx="97" cy="47" r="2.6" fill="#1e293b" />
+          <ellipse cx="77" cy="52" rx="3.8" ry="2.2" fill="#fb7185" opacity="0.6" />
+          <ellipse cx="103" cy="52" rx="3.8" ry="2.2" fill="#fb7185" opacity="0.6" />
+          <path d="M85 55 Q90 60 95 55" stroke="#7c2d12" strokeWidth="2" strokeLinecap="round" fill="none" />
+        </g>
+        <g className={styles.chibiRight}>
+          <path d="M174 66 L206 66 L212 96 L168 96 Z" fill="#ec4899" />
+          <circle cx="190" cy="46" r="21" fill="#fed7aa" stroke="#fff" strokeWidth="2" />
+          <path d="M168 45 C170 22, 210 22, 212 45 Z" fill="#312e81" />
+          <circle cx="183" cy="47" r="2.6" fill="#1e293b" />
+          <circle cx="197" cy="47" r="2.6" fill="#1e293b" />
+          <ellipse cx="177" cy="52" rx="3.8" ry="2.2" fill="#fb7185" opacity="0.65" />
+          <ellipse cx="203" cy="52" rx="3.8" ry="2.2" fill="#fb7185" opacity="0.65" />
+          <path d="M185 55 Q190 60 195 55" stroke="#7c2d12" strokeWidth="2" strokeLinecap="round" fill="none" />
+        </g>
+        <g className={styles.cartoonHeartPulse}>
+          <path d="M140 50 C140 42, 128 38, 125 47 C122 55, 140 67, 140 67 C140 67, 158 55, 155 47 C152 38, 140 42, 140 50 Z" fill="#f43f5e" />
+          <circle cx="140" cy="24" r="3" fill="#f59e0b" />
+        </g>
+      </svg>
+    );
+  }
+
+  if (scene === 'cartoon_proposal') {
+    return (
+      <svg viewBox="0 0 280 116" className={styles.cartoonSvg} aria-hidden="true">
+        <ellipse cx="88" cy="104" rx="26" ry="5" fill="rgba(15,23,42,0.16)" />
+        <ellipse cx="192" cy="104" rx="24" ry="5" fill="rgba(15,23,42,0.16)" />
+        <g className={styles.chibiKneel}>
+          <rect x="74" y="74" width="28" height="24" rx="10" fill="#6366f1" />
+          <circle cx="88" cy="54" r="19" fill="#fed7aa" stroke="#fff" strokeWidth="2" />
+          <path d="M71 49 C75 33, 101 33, 105 49 Z" fill="#1e293b" />
+          <circle cx="83" cy="54" r="2.4" fill="#1e293b" />
+          <circle cx="95" cy="54" r="2.4" fill="#1e293b" />
+          <path d="M84 62 Q89 66 94 62" stroke="#7c2d12" strokeWidth="2" strokeLinecap="round" fill="none" />
+          <circle cx="124" cy="62" r="7.5" fill="none" stroke="#f59e0b" strokeWidth="3.2" />
+          <polygon points="124,48 130,54 124,59 118,54" fill="#38bdf8" stroke="#fff" strokeWidth="1" />
+        </g>
+        <g className={styles.chibiJump}>
+          <path d="M176 66 L208 66 L214 96 L170 96 Z" fill="#f43f5e" />
+          <circle cx="192" cy="46" r="20" fill="#fed7aa" stroke="#fff" strokeWidth="2" />
+          <path d="M171 44 C173 21, 211 21, 213 44 Z" fill="#4c1d95" />
+          <text x="180" y="50" fontSize="9">💖</text>
+          <text x="193" y="50" fontSize="9">💖</text>
+          <path d="M187 56 Q192 62 197 56" stroke="#7c2d12" strokeWidth="2" strokeLinecap="round" fill="none" />
+        </g>
+        <g className={styles.cartoonSparkle}>
+          <text x="134" y="32" fontSize="15">✨</text>
+          <text x="150" y="25" fontSize="13">💘</text>
+        </g>
+      </svg>
+    );
+  }
+
+  if (scene === 'cartoon_mandap') {
+    return (
+      <svg viewBox="0 0 280 116" className={styles.cartoonSvg} aria-hidden="true">
+        <path d="M36 102 L36 30 Q140 4 244 30 L244 102" fill="none" stroke="#f59e0b" strokeWidth="5.5" strokeLinecap="round" />
+        <path d="M46 32 Q92 46 140 28 Q188 46 234 32" fill="none" stroke="#f97316" strokeWidth="4.5" strokeDasharray="8 6" />
+        <circle cx="70" cy="34" r="5.5" fill="#fbbf24" />
+        <circle cx="140" cy="23" r="6.5" fill="#ec4899" />
+        <circle cx="210" cy="34" r="5.5" fill="#fbbf24" />
+        <g className={styles.chibiSwayA}>
+          <rect x="92" y="68" width="30" height="30" rx="10" fill="#fef3c7" stroke="#d97706" strokeWidth="2" />
+          <circle cx="107" cy="50" r="18" fill="#fed7aa" stroke="#fff" strokeWidth="2" />
+          <path d="M91 46 C95 31, 119 31, 123 46 Z" fill="#1e293b" />
+          <circle cx="101" cy="51" r="2.3" fill="#1e293b" />
+          <circle cx="113" cy="51" r="2.3" fill="#1e293b" />
+          <path d="M102 58 Q107 62 112 58" stroke="#7c2d12" strokeWidth="2" strokeLinecap="round" fill="none" />
+        </g>
+        <g className={styles.chibiSwayB}>
+          <path d="M156 68 L188 68 L194 98 L150 98 Z" fill="#be123c" stroke="#fbbf24" strokeWidth="2" />
+          <circle cx="172" cy="50" r="18" fill="#fed7aa" stroke="#fff" strokeWidth="2" />
+          <path d="M154 48 C156 29, 188 29, 190 48 Z" fill="#1e1b4b" />
+          <circle cx="172" cy="43" r="2.1" fill="#e11d48" />
+          <circle cx="166" cy="51" r="2.3" fill="#1e293b" />
+          <circle cx="178" cy="51" r="2.3" fill="#1e293b" />
+          <path d="M167 58 Q172 62 177 58" stroke="#7c2d12" strokeWidth="2" strokeLinecap="round" fill="none" />
+        </g>
+        <text x="132" y="64" fontSize="14" className={styles.cartoonHeartPulse}>🌺</text>
+      </svg>
+    );
+  }
+
+  if (scene === 'cartoon_birthday') {
+    return (
+      <svg viewBox="0 0 280 116" className={styles.cartoonSvg} aria-hidden="true">
+        <ellipse cx="102" cy="104" rx="26" ry="5" fill="rgba(15,23,42,0.16)" />
+        <g className={styles.chibiJump}>
+          <polygon points="102,12 88,34 116,34" fill="#8b5cf6" stroke="#fbbf24" strokeWidth="2" />
+          <circle cx="102" cy="12" r="4" fill="#fbbf24" />
+          <rect x="86" y="70" width="32" height="28" rx="12" fill="#0ea5e9" />
+          <circle cx="102" cy="50" r="20" fill="#ffedd5" stroke="#fff" strokeWidth="2" />
+          <circle cx="95" cy="49" r="2.6" fill="#1e293b" />
+          <circle cx="109" cy="49" r="2.6" fill="#1e293b" />
+          <ellipse cx="88" cy="54" rx="3.8" ry="2.2" fill="#fb7185" opacity="0.65" />
+          <ellipse cx="116" cy="54" rx="3.8" ry="2.2" fill="#fb7185" opacity="0.65" />
+          <path d="M95 57 Q102 65 109 57" stroke="#7c2d12" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+        </g>
+        <g className={styles.cartoonSparkle}>
+          <rect x="164" y="64" width="52" height="34" rx="8" fill="#f472b6" />
+          <rect x="164" y="64" width="52" height="11" rx="5" fill="#fef3c7" />
+          <rect x="187" y="46" width="6" height="18" rx="2" fill="#38bdf8" />
+          <ellipse cx="190" cy="41" rx="4.5" ry="6.5" fill="#fbbf24" className={styles.flameFlicker} />
+          <text x="140" y="34" fontSize="14">🎉</text>
+          <text x="218" y="42" fontSize="14">🎈</text>
+        </g>
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 280 116" className={styles.cartoonSvg} aria-hidden="true">
+      <line x1="28" y1="100" x2="252" y2="100" stroke="rgba(148,163,184,0.35)" strokeWidth="2" strokeDasharray="6 6" />
+      <g className={styles.chibiBabyWalk}>
+        <ellipse cx="70" cy="98" rx="17" ry="4" fill="rgba(15,23,42,0.14)" />
+        <rect x="56" y="70" width="28" height="22" rx="11" fill="#38bdf8" />
+        <circle cx="70" cy="50" r="19" fill="#ffedd5" stroke="#fff" strokeWidth="2" />
+        <path d="M64 31 Q70 23 76 32" stroke="#92400e" strokeWidth="3" strokeLinecap="round" fill="none" />
+        <circle cx="63" cy="50" r="2.6" fill="#1e293b" />
+        <circle cx="77" cy="50" r="2.6" fill="#1e293b" />
+        <ellipse cx="57" cy="55" rx="3.8" ry="2.3" fill="#fb7185" opacity="0.65" />
+        <ellipse cx="83" cy="55" rx="3.8" ry="2.3" fill="#fb7185" opacity="0.65" />
+        <circle cx="70" cy="58" r="3" fill="#f472b6" />
+      </g>
+      <text x="218" y="84" fontSize="24">🍼</text>
+      <text x="200" y="38" fontSize="15" className={styles.cartoonSparkle}>⭐</text>
+    </svg>
+  );
+}
+
 function InlineStorySprite({
-  scene = 'couple_hands',
+  scene = 'cartoon_couple',
   caption = '',
   leftEmoji = '🤵',
   rightEmoji = '👰',
@@ -124,9 +300,12 @@ function InlineStorySprite({
     return () => window.clearInterval(t);
   }, [playing, scene, spriteSheetUrl]);
 
+  const isCartoon = scene.startsWith('cartoon_');
+
   return (
     <div className={`${styles.spriteBox} ${!playing ? styles.spritePaused : ''}`}>
       <div className={styles.spriteStage} aria-hidden="true">
+        {isCartoon && <InlineCartoonSvg scene={scene} />}
         {scene === 'couple_hands' && (
           <div className={styles.coupleScene}>
             <span className={styles.leftChar}>{leftEmoji || '🤵'}</span>
@@ -332,16 +511,26 @@ function PageCanvasBuilder({
   const [newLangLabel, setNewLangLabel] = useState<string>('');
 
   const [activePreset, setActivePreset] = useState<StarterPresetType>(starterPreset);
-  const [activeCategory, setActiveCategory] = useState<'base' | SmileyyfyWidgetCategory>('base');
+  const [activeCategory, setActiveCategory] = useState<'base' | 'style' | SmileyyfyWidgetCategory>('base');
+  const [templateCategoryFilter, setTemplateCategoryFilter] = useState<'all' | TemplateCategoryType>('all');
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>(() =>
     getPresetTemplateId(starterPreset)
   );
+  const [themeStyle, setThemeStyle] = useState<SmileyyfyThemeStyle>(() => {
+    const initTpl = defaultBaseTemplates.find((t) => t.id === getPresetTemplateId(starterPreset));
+    return {
+      ...DEFAULT_THEME_STYLE,
+      accentColor: initTpl?.defaultAccent || DEFAULT_THEME_STYLE.accentColor,
+    };
+  });
+
   const [blocks, setBlocks] = useState<SmileyyfyCanvasBlock[]>(() =>
     buildStarterBlocks(starterPreset, widgetRegistry)
   );
   const [selectedBlockId, setSelectedBlockId] = useState<string>(() => blocks[0]?.id || '');
+  const [slideIndex, setSlideIndex] = useState<number>(0);
   const [previewMode, setPreviewMode] = useState<boolean>(false);
-  const [viewportMode, setViewportMode] = useState<'desktop' | 'mobile'>('desktop');
+  const [viewportMode, setViewportMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [draggedWidgetType, setDraggedWidgetType] = useState<string>('');
   const [draggedBlockId, setDraggedBlockId] = useState<string>('');
   const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);
@@ -355,6 +544,28 @@ function PageCanvasBuilder({
   const selectedBlock = blocks.find((b) => b.id === selectedBlockId) || null;
   const selectedDef = selectedBlock ? widgetRegistry.find((w) => w.type === selectedBlock.type) || null : null;
   const activeLangObj = languages.find((l) => l.code === activeLang) || languages[0];
+
+  const filteredTemplates = useMemo(() => {
+    if (templateCategoryFilter === 'all') return templates;
+    return templates.filter((t) => t.category === templateCategoryFilter);
+  }, [templates, templateCategoryFilter]);
+
+  useEffect(() => {
+    if (slideIndex >= blocks.length && blocks.length > 0) {
+      setSlideIndex(blocks.length - 1);
+    }
+  }, [blocks.length, slideIndex]);
+
+  const updateThemeStyle = (patch: Partial<SmileyyfyThemeStyle>) => {
+    setThemeStyle((prev) => ({ ...prev, ...patch }));
+  };
+
+  const selectTemplate = (tpl: SmileyyfyBaseTemplate) => {
+    setSelectedTemplateId(tpl.id);
+    if (tpl.defaultAccent) {
+      setThemeStyle((prev) => ({ ...prev, accentColor: tpl.defaultAccent! }));
+    }
+  };
 
   const getLocalizedString = (block: SmileyyfyCanvasBlock, key: string, fallback = ''): string => {
     if (activeLang !== defaultLanguage) {
@@ -410,6 +621,9 @@ function PageCanvasBuilder({
       return [...prev, nextBlock];
     });
     setSelectedBlockId(nextBlock.id);
+    if (themeStyle.viewStyle === 'story_slides') {
+      setSlideIndex(blocks.length);
+    }
   };
 
   const duplicateBlock = (id: string) => {
@@ -510,17 +724,26 @@ function PageCanvasBuilder({
       defaultLanguage,
       languages,
       blocks,
+      themeStyle,
     });
-    setSaveToast(`Page saved (${blocks.length} blocks • ${languages.length} language${languages.length > 1 ? 's' : ''})!`);
+    setSaveToast(
+      `Page saved (${blocks.length} blocks • ${themeStyle.viewStyle.replace('_', ' ')} • ${languages.length} lang${languages.length > 1 ? 's' : ''})!`
+    );
     window.setTimeout(() => setSaveToast(''), 2600);
   };
 
   const loadPreset = (preset: StarterPresetType) => {
     const next = buildStarterBlocks(preset, widgetRegistry);
+    const tplId = getPresetTemplateId(preset);
+    const matchedTpl = templates.find((t) => t.id === tplId);
     setActivePreset(preset);
     setBlocks(next);
-    setSelectedTemplateId(getPresetTemplateId(preset));
+    setSelectedTemplateId(tplId);
+    if (matchedTpl?.defaultAccent) {
+      setThemeStyle((prev) => ({ ...prev, accentColor: matchedTpl.defaultAccent! }));
+    }
     setSelectedBlockId(next[0]?.id || '');
+    setSlideIndex(0);
   };
 
   const renderBlockContent = (block: SmileyyfyCanvasBlock) => {
@@ -745,8 +968,13 @@ function PageCanvasBuilder({
       );
     }
 
-    if (block.type === 'couple_hands_anim' || block.type === 'baby_walk_anim' || block.type === 'story_sprite_anim') {
-      const sceneVal = String(d.scene || 'couple_hands') as StorySpriteScene;
+    if (
+      block.type === 'cartoon_scene_anim' ||
+      block.type === 'couple_hands_anim' ||
+      block.type === 'baby_walk_anim' ||
+      block.type === 'story_sprite_anim'
+    ) {
+      const sceneVal = String(d.scene || 'cartoon_couple') as StorySpriteScene;
       return (
         <InlineStorySprite
           scene={sceneVal}
@@ -799,9 +1027,19 @@ function PageCanvasBuilder({
   };
 
   const glyphs = FLOATING_GLYPHS[activeTemplate.floatingStyle] || FLOATING_GLYPHS.hearts;
+  const floaterCount =
+    themeStyle.motionIntensity === 'off' ? 0 : themeStyle.motionIntensity === 'gentle' ? 6 : 16;
+
+  const displayedBlocks =
+    themeStyle.viewStyle === 'story_slides' && blocks.length > 0
+      ? [blocks[Math.min(slideIndex, blocks.length - 1)]]
+      : blocks;
 
   return (
-    <div className={`${styles.studio} ${styles[`mode_${themeMode}`] || styles.mode_light}`}>
+    <div
+      className={`${styles.studio} ${styles[`mode_${themeMode}`] || styles.mode_light}`}
+      style={{ '--sm-accent': themeStyle.accentColor } as React.CSSProperties}
+    >
       <div className={styles.topBar}>
         <div className={styles.topLeft}>
           <span className={styles.studioTitle}>🎨 Smileyyfy Page Canvas Builder</span>
@@ -820,28 +1058,55 @@ function PageCanvasBuilder({
         </div>
 
         <div className={styles.topRight}>
+          <div className={styles.viewportGroup} role="group" aria-label="Presentation view mode">
+            {(
+              [
+                { id: 'scroll', label: '📜 Scroll' },
+                { id: 'story_slides', label: '🃏 Slides' },
+                { id: 'poster', label: '🖼️ Poster' },
+              ] as const
+            ).map((vm) => (
+              <button
+                key={vm.id}
+                type="button"
+                className={`${styles.vpBtn} ${themeStyle.viewStyle === vm.id ? styles.activeVpBtn : ''}`}
+                onClick={() => updateThemeStyle({ viewStyle: vm.id })}
+              >
+                {vm.label}
+              </button>
+            ))}
+          </div>
+
           <div className={styles.viewportGroup} role="group" aria-label="Canvas viewport width">
             <button
               type="button"
               className={`${styles.vpBtn} ${viewportMode === 'desktop' ? styles.activeVpBtn : ''}`}
               onClick={() => setViewportMode('desktop')}
             >
-              🖥️ Desktop
+              🖥️
+            </button>
+            <button
+              type="button"
+              className={`${styles.vpBtn} ${viewportMode === 'tablet' ? styles.activeVpBtn : ''}`}
+              onClick={() => setViewportMode('tablet')}
+            >
+              📱
             </button>
             <button
               type="button"
               className={`${styles.vpBtn} ${viewportMode === 'mobile' ? styles.activeVpBtn : ''}`}
               onClick={() => setViewportMode('mobile')}
             >
-              📱 Mobile
+              📲
             </button>
           </div>
+
           <button
             type="button"
             className={`${styles.miniPill} ${previewMode ? styles.activeMiniPill : ''}`}
             onClick={() => setPreviewMode((p) => !p)}
           >
-            {previewMode ? '✏️ Back to Editor' : '👁️ Live Preview'}
+            {previewMode ? '✏️ Editor' : '👁️ Preview'}
           </button>
           <button type="button" className={styles.saveBtn} onClick={handleSave}>
             ✨ Save Page
@@ -938,15 +1203,16 @@ function PageCanvasBuilder({
 
       <div className={`${styles.workspace} ${previewMode ? styles.previewOnlyGrid : ''}`}>
         {!previewMode && (
-          <aside className={styles.palette} aria-label="Widget categories and palette">
+          <aside className={styles.palette} aria-label="Theme, style and widget palette">
             <div className={styles.catTabs}>
               {(
                 [
-                  { id: 'base', label: `🎨 Base (${templates.length})` },
+                  { id: 'base', label: `🎨 Themes (${templates.length})` },
+                  { id: 'style', label: '🎛️ Customize' },
                   { id: 'text', label: '✍️ Text' },
                   { id: 'invitation', label: '💌 Invite' },
                   { id: 'proposal', label: '💖 Proposal' },
-                  { id: 'animate', label: '🎭 Animate' },
+                  { id: 'animate', label: '🎭 Cartoon' },
                   { id: 'media', label: '🎵 Media' },
                 ] as const
               ).map((cat) => (
@@ -962,21 +1228,146 @@ function PageCanvasBuilder({
             </div>
 
             {activeCategory === 'base' ? (
-              <div className={styles.paletteList}>
-                {templates.map((tpl) => (
-                  <button
-                    key={tpl.id}
-                    type="button"
-                    className={`${styles.tplCard} ${selectedTemplateId === tpl.id ? styles.activeTpl : ''}`}
-                    onClick={() => setSelectedTemplateId(tpl.id)}
-                  >
-                    <div className={styles.tplTop}>
-                      <strong>{tpl.name}</strong>
-                      <span>{tpl.badge}</span>
-                    </div>
-                    <p>{tpl.description}</p>
-                  </button>
-                ))}
+              <>
+                <div className={styles.tplCatRow}>
+                  {TEMPLATE_CATEGORIES.map((tc) => (
+                    <button
+                      key={tc.id}
+                      type="button"
+                      className={`${styles.tplCatPill} ${templateCategoryFilter === tc.id ? styles.activeTplCat : ''}`}
+                      onClick={() => setTemplateCategoryFilter(tc.id)}
+                    >
+                      {tc.label}
+                    </button>
+                  ))}
+                </div>
+                <div className={styles.paletteList}>
+                  {filteredTemplates.map((tpl) => (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      className={`${styles.tplCard} ${selectedTemplateId === tpl.id ? styles.activeTpl : ''}`}
+                      onClick={() => selectTemplate(tpl)}
+                    >
+                      <div className={styles.tplTop}>
+                        <strong>{tpl.name}</strong>
+                        <span>{tpl.badge}</span>
+                      </div>
+                      <p>{tpl.description}</p>
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : activeCategory === 'style' ? (
+              <div className={styles.customizerPanel}>
+                <div className={styles.custGroup}>
+                  <span className={styles.custLabel}>Typography Style</span>
+                  <div className={styles.custGrid2}>
+                    {(
+                      [
+                        { id: 'classic', label: 'Classic Serif' },
+                        { id: 'modern', label: 'Modern Sans' },
+                        { id: 'editorial', label: 'Editorial' },
+                        { id: 'playful', label: 'Playful' },
+                      ] as const
+                    ).map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        className={`${styles.custBtn} ${themeStyle.fontStyle === f.id ? styles.activeCustBtn : ''}`}
+                        onClick={() => updateThemeStyle({ fontStyle: f.id })}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className={styles.custGroup}>
+                  <span className={styles.custLabel}>Accent Color</span>
+                  <div className={styles.swatchRow}>
+                    {ACCENT_SWATCHES.map((sw) => (
+                      <button
+                        key={sw.hex}
+                        type="button"
+                        aria-label={sw.label}
+                        title={sw.label}
+                        className={`${styles.swatchDot} ${themeStyle.accentColor === sw.hex ? styles.activeSwatch : ''}`}
+                        style={{ backgroundColor: sw.hex }}
+                        onClick={() => updateThemeStyle({ accentColor: sw.hex })}
+                      />
+                    ))}
+                    <input
+                      type="color"
+                      aria-label="Custom accent color"
+                      className={styles.colorInput}
+                      value={themeStyle.accentColor}
+                      onChange={(e) => updateThemeStyle({ accentColor: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                <div className={styles.custGroup}>
+                  <span className={styles.custLabel}>Block Card Surface</span>
+                  <div className={styles.custGrid2}>
+                    {(
+                      [
+                        { id: 'glass', label: 'Frosted Glass' },
+                        { id: 'solid', label: 'Crisp Solid' },
+                        { id: 'bordered', label: 'Framed' },
+                        { id: 'minimal', label: 'Minimal' },
+                      ] as const
+                    ).map((cs) => (
+                      <button
+                        key={cs.id}
+                        type="button"
+                        className={`${styles.custBtn} ${themeStyle.cardStyle === cs.id ? styles.activeCustBtn : ''}`}
+                        onClick={() => updateThemeStyle({ cardStyle: cs.id })}
+                      >
+                        {cs.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className={styles.custGroup}>
+                  <span className={styles.custLabel}>Ambient Motion</span>
+                  <div className={styles.custGrid3}>
+                    {(['off', 'gentle', 'festive'] as const).map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        className={`${styles.custBtn} ${themeStyle.motionIntensity === m ? styles.activeCustBtn : ''}`}
+                        onClick={() => updateThemeStyle({ motionIntensity: m })}
+                      >
+                        {m.charAt(0).toUpperCase() + m.slice(1)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className={styles.custGroup}>
+                  <span className={styles.custLabel}>Background Pattern</span>
+                  <div className={styles.custGrid2}>
+                    {(
+                      [
+                        { id: 'none', label: 'Clean' },
+                        { id: 'dots', label: 'Polka Dots' },
+                        { id: 'grid', label: 'Soft Grid' },
+                        { id: 'glow', label: 'Halo Glow' },
+                      ] as const
+                    ).map((pt) => (
+                      <button
+                        key={pt.id}
+                        type="button"
+                        className={`${styles.custBtn} ${themeStyle.patternOverlay === pt.id ? styles.activeCustBtn : ''}`}
+                        onClick={() => updateThemeStyle({ patternOverlay: pt.id })}
+                      >
+                        {pt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             ) : (
               <div className={styles.paletteList}>
@@ -1017,35 +1408,84 @@ function PageCanvasBuilder({
         )}
 
         <main
-          className={`${styles.canvas} ${styles[`surf_${activeTemplate.surfaceKey}`] || styles.surf_blush} ${
-            viewportMode === 'mobile' ? styles.canvasMobile : ''
-          }`}
+          className={[
+            styles.canvas,
+            styles[`surf_${activeTemplate.surfaceKey}`] || styles.surf_blush,
+            styles[`font_${themeStyle.fontStyle}`] || styles.font_classic,
+            styles[`pat_${themeStyle.patternOverlay}`] || '',
+            themeStyle.viewStyle === 'poster' ? styles.viewPoster : '',
+            viewportMode === 'mobile'
+              ? styles.canvasMobile
+              : viewportMode === 'tablet'
+              ? styles.canvasTablet
+              : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => handleCanvasDrop(e)}
         >
-          <div className={styles.floatingLayer} aria-hidden="true">
-            {Array.from({ length: 14 }, (_, i) => (
-              <span
-                key={`${activeTemplate.id}-${i}`}
-                className={styles.floater}
-                style={{
-                  left: `${(i * 31 + 7) % 92}%`,
-                  animationDelay: `${(i % 6) * 0.6}s`,
-                  animationDuration: `${4.2 + (i % 4)}s`,
-                }}
-              >
-                {glyphs[i % glyphs.length]}
-              </span>
-            ))}
-          </div>
+          {floaterCount > 0 && (
+            <div className={styles.floatingLayer} aria-hidden="true">
+              {Array.from({ length: floaterCount }, (_, i) => (
+                <span
+                  key={`${activeTemplate.id}-${i}`}
+                  className={styles.floater}
+                  style={{
+                    left: `${(i * 31 + 7) % 92}%`,
+                    animationDelay: `${(i % 6) * 0.6}s`,
+                    animationDuration: `${4.2 + (i % 4)}s`,
+                  }}
+                >
+                  {glyphs[i % glyphs.length]}
+                </span>
+              ))}
+            </div>
+          )}
 
-          <div className={styles.canvasStack}>
+          <div className={`${styles.canvasStack} ${themeStyle.viewStyle === 'poster' ? styles.posterInner : ''}`}>
+            {themeStyle.viewStyle === 'story_slides' && blocks.length > 0 && (
+              <div className={styles.slideNavBar}>
+                <button
+                  type="button"
+                  className={styles.slideBtn}
+                  disabled={slideIndex <= 0}
+                  onClick={() => setSlideIndex((i) => Math.max(0, i - 1))}
+                >
+                  ← Prev
+                </button>
+                <div className={styles.slideDots}>
+                  {blocks.map((b, idx) => (
+                    <button
+                      key={b.id}
+                      type="button"
+                      aria-label={`Slide ${idx + 1}`}
+                      className={`${styles.slideDot} ${idx === slideIndex ? styles.activeSlideDot : ''}`}
+                      onClick={() => {
+                        setSlideIndex(idx);
+                        if (!previewMode) setSelectedBlockId(b.id);
+                      }}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className={styles.slideBtn}
+                  disabled={slideIndex >= blocks.length - 1}
+                  onClick={() => setSlideIndex((i) => Math.min(blocks.length - 1, i + 1))}
+                >
+                  Next →
+                </button>
+              </div>
+            )}
+
             {blocks.length === 0 ? (
               <div className={styles.dropHint}>
                 Drag a widget from the left palette or click <strong>+ Add</strong> to start building your page.
               </div>
             ) : (
-              blocks.map((block, index) => {
+              displayedBlocks.map((block) => {
+                const index = blocks.findIndex((b) => b.id === block.id);
                 const isSelected = !previewMode && selectedBlockId === block.id;
                 const isDropHere = !previewMode && dropTargetIndex === index;
                 const def = widgetRegistry.find((w) => w.type === block.type);
@@ -1072,9 +1512,14 @@ function PageCanvasBuilder({
                     onClick={() => {
                       if (!previewMode) setSelectedBlockId(block.id);
                     }}
-                    className={`${styles.blockShell} ${isSelected ? styles.selectedBlock : ''} ${
-                      isDropHere ? styles.dropActive : ''
-                    }`}
+                    className={[
+                      styles.blockShell,
+                      styles[`card_${themeStyle.cardStyle}`] || styles.card_glass,
+                      isSelected ? styles.selectedBlock : '',
+                      isDropHere ? styles.dropActive : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
                   >
                     {!previewMode && (
                       <div className={styles.blockChrome}>
