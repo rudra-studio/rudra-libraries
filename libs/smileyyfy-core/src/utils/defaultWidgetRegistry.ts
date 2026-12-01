@@ -269,6 +269,38 @@ const defaultWidgetRegistry: SmileyyfyWidgetDefinition[] = [
     ],
   },
   {
+    type: 'cartoon_scene_anim',
+    category: 'animate',
+    name: 'Cartoon Character Scene',
+    icon: '🎨',
+    summary: 'Animated chibi SVG cartoons: couple hearts, ring proposal, baby steps, birthday, or wedding arch.',
+    defaultData: {
+      scene: 'cartoon_couple',
+      caption: 'Our Cute Forever Story Begins! 💖',
+    },
+    defaultTranslations: {
+      ta: {
+        caption: 'நம் அழகிய பயணம் இன்று தொடங்குகிறது! 💖',
+      },
+    },
+    fields: [
+      {
+        key: 'scene',
+        label: 'Cartoon Animation',
+        type: 'select',
+        translatable: false,
+        options: [
+          { value: 'cartoon_couple', label: '💑 Cartoon Couple Holding Heart' },
+          { value: 'cartoon_proposal', label: '💍 Cartoon Ring Proposal' },
+          { value: 'cartoon_mandap', label: '🌺 Cartoon Wedding Floral Arch' },
+          { value: 'cartoon_birthday', label: '🎂 Cartoon Birthday Party' },
+          { value: 'cartoon_baby', label: '🍼 Cartoon Baby First Steps' },
+        ],
+      },
+      { key: 'caption', label: 'Caption', type: 'text', placeholder: 'Cartoon scene caption', translatable: true },
+    ],
+  },
+  {
     type: 'couple_hands_anim',
     category: 'animate',
     name: 'Couple Joining Hands',
@@ -315,7 +347,7 @@ const defaultWidgetRegistry: SmileyyfyWidgetDefinition[] = [
     category: 'animate',
     name: 'Story / Sprite Animator',
     icon: '🎭',
-    summary: 'Pick Ring Sparkle, Dancing Couple, Birthday Cake, or custom sprite sheet.',
+    summary: 'Pick Cartoon scenes, Ring Sparkle, Dancing Couple, Cake, or custom sprite sheet.',
     defaultData: {
       scene: 'ring_sparkle',
       caption: 'A Sparkle Made for Forever',
@@ -328,6 +360,11 @@ const defaultWidgetRegistry: SmileyyfyWidgetDefinition[] = [
         type: 'select',
         translatable: false,
         options: [
+          { value: 'cartoon_couple', label: '🎨 Cartoon Couple Holding Heart' },
+          { value: 'cartoon_proposal', label: '🎨 Cartoon Ring Proposal' },
+          { value: 'cartoon_mandap', label: '🎨 Cartoon Wedding Floral Arch' },
+          { value: 'cartoon_birthday', label: '🎨 Cartoon Birthday Party' },
+          { value: 'cartoon_baby', label: '🎨 Cartoon Baby First Steps' },
           { value: 'ring_sparkle', label: '💍 Ring Sparkle' },
           { value: 'dancing_hearts', label: '💃 Dancing Celebration' },
           { value: 'cake_celebration', label: '🎂 Birthday Cake & Balloons' },

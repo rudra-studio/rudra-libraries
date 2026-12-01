@@ -12,6 +12,12 @@ type SurfaceKeyType =
   | 'sage'
   | 'neon'
   | 'peacock'
-  | 'champagne';
+  | 'champagne'
+  | 'silk'
+  | 'watercolor'
+  | 'celestial'
+  | 'terracotta'
+  | 'monochrome'
+  | 'mint_confetti';
 
 export type { SurfaceKeyType as default };

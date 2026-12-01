@@ -23,7 +23,7 @@
 
 .stage {
   position: relative;
-  height: 112px;
+  height: 126px;
   border-radius: 14px;
   background: rgba(236, 72, 153, 0.08);
   overflow: hidden;
@@ -34,6 +34,108 @@
 
 .paused * {
   animation-play-state: paused !important;
+}
+
+.cartoonSvg {
+  width: 100%;
+  max-width: 280px;
+  height: 118px;
+  overflow: visible;
+}
+
+.chibiLeft {
+  animation: asChibiLeft 3s ease-in-out infinite;
+}
+
+.chibiRight {
+  animation: asChibiRight 3s ease-in-out infinite;
+}
+
+.cartoonHeartPulse {
+  transform-origin: 140px 56px;
+  animation: asHeartBeat 1.6s ease-in-out infinite;
+}
+
+.chibiKneel {
+  animation: asGentleBob 2.2s ease-in-out infinite;
+}
+
+.chibiJump {
+  animation: asHappyHop 1.4s ease-in-out infinite;
+}
+
+.chibiSwayA {
+  animation: asSwayLeft 2.4s ease-in-out infinite alternate;
+}
+
+.chibiSwayB {
+  animation: asSwayRight 2.4s ease-in-out infinite alternate;
+}
+
+.chibiBabyWalk {
+  animation: asBabyScoot 4.2s ease-in-out infinite;
+}
+
+.cartoonSparkle {
+  animation: asSparkleFloat 1.8s ease-in-out infinite alternate;
+}
+
+.flameFlicker {
+  transform-origin: 191px 43px;
+  animation: asFlame 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes asChibiLeft {
+  0%, 100% { transform: translateX(0) translateY(0); }
+  50% { transform: translateX(14px) translateY(-4px); }
+}
+
+@keyframes asChibiRight {
+  0%, 100% { transform: translateX(0) translateY(0); }
+  50% { transform: translateX(-14px) translateY(-4px); }
+}
+
+@keyframes asHeartBeat {
+  0%, 100% { transform: scale(0.92); }
+  50% { transform: scale(1.14) translateY(-4px); }
+}
+
+@keyframes asGentleBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes asHappyHop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes asSwayLeft {
+  0% { transform: translateX(0) rotate(-3deg); }
+  100% { transform: translateX(5px) rotate(3deg); }
+}
+
+@keyframes asSwayRight {
+  0% { transform: translateX(0) rotate(3deg); }
+  100% { transform: translateX(-5px) rotate(-3deg); }
+}
+
+@keyframes asBabyScoot {
+  0% { transform: translateX(0) rotate(-5deg); }
+  25% { transform: translateX(35px) translateY(-5px) rotate(5deg); }
+  50% { transform: translateX(70px) rotate(-5deg); }
+  75% { transform: translateX(105px) translateY(-5px) rotate(5deg); }
+  100% { transform: translateX(126px) rotate(0deg); }
+}
+
+@keyframes asSparkleFloat {
+  0% { transform: translateY(2px); }
+  100% { transform: translateY(-5px); }
+}
+
+@keyframes asFlame {
+  0% { transform: scale(0.9) rotate(-4deg); }
+  100% { transform: scale(1.15) rotate(4deg); }
 }
 
 .coupleScene {

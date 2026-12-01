@@ -1,3 +1,10 @@
-type StarterPresetType = 'proposal' | 'invitation' | 'birthday' | 'anniversary' | 'baby_shower';
+type StarterPresetType =
+  | 'proposal'
+  | 'invitation'
+  | 'birthday'
+  | 'anniversary'
+  | 'baby_shower'
+  | 'engagement'
+  | 'housewarming';
 
 export type { StarterPresetType as default };
