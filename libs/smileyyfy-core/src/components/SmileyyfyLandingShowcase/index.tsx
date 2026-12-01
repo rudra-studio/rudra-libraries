@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import type OccasionTemplateItem from '../../utils/OccasionTemplateItem';
 import styles from './styles.module.scss';
 
@@ -23,6 +23,12 @@ interface SmileyyfyLandingShowcaseProps {
   signedInUserName?: string;
   /** @type|string */
   signedInUserEmail?: string;
+  /** @schema {"type":"boolean"} */
+  authLoading?: boolean;
+  /** @translate */
+  authMessage?: string;
+  /** @type|json */
+  featuredTemplates?: OccasionTemplateItem[];
   /** @type|function */
   onStartBuilding?: (preset: string) => void;
   /** @type|function */
@@ -75,35 +81,69 @@ const HOW_IT_WORKS = [
   },
 ];
 
-const FEATURED_TEMPLATES: OccasionTemplateItem[] = [
+const DEFAULT_FEATURED_TEMPLATES: OccasionTemplateItem[] = [
   {
     id: 'wedding-suite',
+    templateKey: 'wedding-suite',
     title: 'Royal Wedding Invite & RSVP',
     category: 'Weddings & Events',
     emoji: '💍',
     description: 'Elegant wedding invitation card with live countdown, venue details, and optional guest RSVP tracker.',
     tags: ['Optional RSVP', 'Countdown', 'Share Link'],
     routeHint: '/invites',
+    starterPreset: 'invitation',
   },
   {
     id: 'love-proposal',
+    templateKey: 'love-proposal',
     title: 'Playful Love Proposal Website',
     category: 'Romance',
     emoji: '💘',
     description: 'Custom love letter, Polaroid photo gallery, floating hearts, and the viral flying runaway “No” button.',
     tags: ['Flying Button', 'Floating Hearts', 'Photo Polaroids'],
     routeHint: '/proposal',
+    starterPreset: 'proposal',
   },
   {
     id: 'birthday-bash',
+    templateKey: 'birthday-bash',
     title: 'Birthday Surprise Countdown',
     category: 'Milestones',
     emoji: '🎂',
     description: 'Confetti-filled birthday celebration page with custom wishes, party schedule, and optional headcount.',
     tags: ['Confetti Burst', 'Custom Theme', 'RSVP'],
     routeHint: '/invites',
+    starterPreset: 'birthday',
   },
 ];
+
+function normalizeFeatured(raw: OccasionTemplateItem, idx: number): OccasionTemplateItem {
+  const key = String(raw.templateKey || raw.template_key || raw.id || `feat_${idx}`);
+  const parsedTags = Array.isArray(raw.tags)
+    ? raw.tags.map((t) => String(t))
+    : typeof raw.tags === 'string'
+    ? (() => {
+        try {
+          const parsed = JSON.parse(raw.tags);
+          return Array.isArray(parsed) ? parsed.map((t) => String(t)) : [];
+        } catch {
+          return [];
+        }
+      })()
+    : [];
+  return {
+    ...raw,
+    id: key,
+    templateKey: key,
+    title: raw.title || 'Celebration Template',
+    category: raw.category || 'Occasions',
+    emoji: raw.emoji || '✨',
+    description: raw.description || '',
+    tags: parsedTags,
+    routeHint: raw.routeHint || raw.route_hint || '/invites',
+    starterPreset: raw.starterPreset || raw.starter_preset || (key === 'love-proposal' ? 'proposal' : 'invitation'),
+  };
+}
 
 function GoogleBadgeIcon() {
   return (
@@ -141,6 +181,9 @@ function SmileyyfyLandingShowcase({
   aboutDescription = 'Traditional paper invites and static links feel flat when a moment deserves emotion. Smileyyfy combines warm visual storytelling, gentle motion, multilingual text support, and optional RSVP management so every invite or proposal feels personal.',
   signedInUserName = '',
   signedInUserEmail = '',
+  authLoading = false,
+  authMessage = '',
+  featuredTemplates,
   onStartBuilding,
   onExploreTemplates,
   onSignIn,
@@ -149,11 +192,19 @@ function SmileyyfyLandingShowcase({
   const [signingIn, setSigningIn] = useState(false);
   const [localUser, setLocalUser] = useState(false);
 
+  const isBusy = Boolean(authLoading || signingIn);
   const isSignedIn = Boolean(signedInUserName || signedInUserEmail) || localUser;
   const displayName = signedInUserName || signedInUserEmail || 'Guest';
 
+  const visibleFeatured = useMemo(() => {
+    const source = Array.isArray(featuredTemplates)
+      ? featuredTemplates.slice(0, 3)
+      : DEFAULT_FEATURED_TEMPLATES;
+    return source.map((tpl, idx) => normalizeFeatured(tpl, idx));
+  }, [featuredTemplates]);
+
   const handleAuthClick = () => {
-    if (signingIn) return;
+    if (isBusy) return;
     if (isSignedIn) {
       setLocalUser(false);
       onSignOut?.();
@@ -224,19 +275,25 @@ function SmileyyfyLandingShowcase({
             <button
               type="button"
               className={styles.googleBtn}
-              disabled={signingIn}
-              aria-busy={signingIn || undefined}
+              disabled={isBusy}
+              aria-busy={isBusy || undefined}
               onClick={handleAuthClick}
             >
               <GoogleBadgeIcon />
               <span>
-                {signingIn
+                {isBusy
                   ? 'Signing in...'
                   : isSignedIn
                   ? `Signed in as ${displayName} (Sign out)`
                   : 'Continue with Google'}
               </span>
             </button>
+
+            {authMessage && (
+              <p className={styles.authNotice} role="status">
+                {authMessage}
+              </p>
+            )}
           </aside>
         </div>
       </section>
@@ -299,34 +356,44 @@ function SmileyyfyLandingShowcase({
           </button>
         </div>
 
-        <div className={styles.formatGrid}>
-          {FEATURED_TEMPLATES.map((tpl) => (
-            <article key={tpl.id} className={styles.formatCard}>
-              <div className={styles.formatTop}>
-                <span className={styles.formatEmoji} aria-hidden="true">
-                  {tpl.emoji}
-                </span>
-                <span className={styles.formatCat}>{tpl.category}</span>
-              </div>
-              <h3 className={styles.formatTitle}>{tpl.title}</h3>
-              <p className={styles.formatDesc}>{tpl.description}</p>
-              <div className={styles.formatTags}>
-                {tpl.tags.map((tag) => (
-                  <span key={tag} className={styles.formatTag}>
-                    {tag}
+        {visibleFeatured.length === 0 ? (
+          <div className={styles.emptyFeatured} role="status">
+            Loading featured templates...
+          </div>
+        ) : (
+          <div className={styles.formatGrid}>
+            {visibleFeatured.map((tpl) => (
+              <article key={String(tpl.id)} className={styles.formatCard}>
+                <div className={styles.formatTop}>
+                  <span className={styles.formatEmoji} aria-hidden="true">
+                    {tpl.emoji}
                   </span>
-                ))}
-              </div>
-              <button
-                type="button"
-                className={styles.formatAction}
-                onClick={() => onStartBuilding?.(tpl.id === 'love-proposal' ? 'proposal' : 'invitation')}
-              >
-                Customize This →
-              </button>
-            </article>
-          ))}
-        </div>
+                  <span className={styles.formatCat}>{tpl.category}</span>
+                </div>
+                <h3 className={styles.formatTitle}>{tpl.title}</h3>
+                <p className={styles.formatDesc}>{tpl.description}</p>
+                <div className={styles.formatTags}>
+                  {(tpl.tags || []).map((tag) => (
+                    <span key={tag} className={styles.formatTag}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className={styles.formatAction}
+                  onClick={() =>
+                    onStartBuilding?.(
+                      tpl.starterPreset || (tpl.id === 'love-proposal' ? 'proposal' : 'invitation')
+                    )
+                  }
+                >
+                  Customize This →
+                </button>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

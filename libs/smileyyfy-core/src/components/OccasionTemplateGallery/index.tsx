@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import type OccasionTemplateItem from '../../utils/OccasionTemplateItem';
 import styles from './styles.module.scss';
 
@@ -9,77 +9,108 @@ interface OccasionTemplateGalleryProps {
   heading?: string;
   /** @translate */
   subheading?: string;
+  /** @type|json */
+  templates?: OccasionTemplateItem[];
+  /** @schema {"type":"boolean"} */
+  loading?: boolean;
+  /** @translate */
+  emptyMessage?: string;
   /** @type|function */
   onSelectTemplate?: (template: OccasionTemplateItem) => void;
 }
 
-const TEMPLATES: OccasionTemplateItem[] = [
+const DEFAULT_TEMPLATES: OccasionTemplateItem[] = [
   {
     id: 'wedding-suite',
+    templateKey: 'wedding-suite',
     title: 'Royal Wedding Invite & RSVP',
     category: 'Weddings & Events',
     emoji: '💍',
     description: 'Elegant wedding invitation card with live countdown, venue details, and optional guest RSVP tracker.',
     tags: ['Optional RSVP', 'Countdown', 'Share Link'],
     routeHint: '/invites',
+    starterPreset: 'invitation',
   },
   {
     id: 'love-proposal',
+    templateKey: 'love-proposal',
     title: 'Playful Love Proposal Website',
     category: 'Romance',
     emoji: '💘',
     description: 'Custom love letter, Polaroid photo gallery, floating hearts, and the viral flying runaway “No” button.',
     tags: ['Flying Button', 'Floating Hearts', 'Photo Polaroids'],
     routeHint: '/proposal',
+    starterPreset: 'proposal',
   },
   {
     id: 'birthday-bash',
+    templateKey: 'birthday-bash',
     title: 'Birthday Surprise Countdown',
     category: 'Milestones',
     emoji: '🎂',
     description: 'Confetti-filled birthday celebration page with custom wishes, party schedule, and optional headcount.',
     tags: ['Confetti Burst', 'Custom Theme', 'RSVP'],
     routeHint: '/invites',
-  },
-  {
-    id: 'anniversary-story',
-    title: 'Anniversary Memory Timeline',
-    category: 'Romance',
-    emoji: '🥂',
-    description: 'Romantic photo cards and heartfelt notes celebrating milestones together with golden sparkle animations.',
-    tags: ['Sparkles', 'Custom Photos', 'Love Letter'],
-    routeHint: '/proposal',
-  },
-  {
-    id: 'engagement-save-date',
-    title: 'Engagement Save-the-Date',
-    category: 'Weddings & Events',
-    emoji: '💐',
-    description: 'Rose-gold digital save-the-date card ready to share with friends and family across WhatsApp & social.',
-    tags: ['Rose Gold', 'Instant Share', 'Optional RSVP'],
-    routeHint: '/invites',
-  },
-  {
-    id: 'baby-shower',
-    title: 'Baby Shower & Celebration Hub',
-    category: 'Milestones',
-    emoji: '🍼',
-    description: 'Pastel event invite with optional dietary notes, guest count tracking, and floating petal animations.',
-    tags: ['Floating Petals', 'Guest Notes', 'Mobile Friendly'],
-    routeHint: '/invites',
+    starterPreset: 'birthday',
   },
 ];
+
+function normalizeTemplate(raw: OccasionTemplateItem, index: number): OccasionTemplateItem {
+  const key = String(raw.templateKey || raw.template_key || raw.id || `tpl_${index}`);
+  const parsedTags = Array.isArray(raw.tags)
+    ? raw.tags.map((t) => String(t))
+    : typeof raw.tags === 'string'
+    ? (() => {
+        try {
+          const parsed = JSON.parse(raw.tags);
+          return Array.isArray(parsed) ? parsed.map((t) => String(t)) : [];
+        } catch {
+          return [];
+        }
+      })()
+    : [];
+  return {
+    ...raw,
+    id: key,
+    templateKey: key,
+    title: raw.title || 'Untitled Template',
+    category: raw.category || 'General',
+    emoji: raw.emoji || '✨',
+    description: raw.description || '',
+    tags: parsedTags,
+    routeHint: raw.routeHint || raw.route_hint || '/invites',
+    starterPreset: raw.starterPreset || raw.starter_preset || 'invitation',
+  };
+}
 
 function OccasionTemplateGallery({
   themeMode = 'light',
   heading = 'Celebration Templates — Invites, Proposals & Many More',
   subheading = 'Pick a reusable Smileyyfy experience to customize with your own text, photos, and animations.',
+  templates,
+  loading = false,
+  emptyMessage = 'No celebration templates available yet.',
   onSelectTemplate,
 }: OccasionTemplateGalleryProps) {
   const [category, setCategory] = useState<string>('All');
   const [selectedId, setSelectedId] = useState<string>('');
 
-  const filtered = category === 'All' ? TEMPLATES : TEMPLATES.filter((t) => t.category === category);
+  const items = useMemo(() => {
+    const source = Array.isArray(templates) ? templates : DEFAULT_TEMPLATES;
+    return source.map((item, idx) => normalizeTemplate(item, idx));
+  }, [templates]);
+
+  const categories = useMemo(() => {
+    const seen = new Set<string>();
+    items.forEach((item) => {
+      if (item.category) seen.add(item.category);
+    });
+    return ['All', ...Array.from(seen)];
+  }, [items]);
+
+  const activeCategory = categories.includes(category) ? category : 'All';
+  const filtered =
+    activeCategory === 'All' ? items : items.filter((t) => t.category === activeCategory);
 
   return (
     <section className={`${styles.wrap} ${styles[`mode_${themeMode}`] || styles.mode_light}`}>
@@ -90,11 +121,11 @@ function OccasionTemplateGallery({
         </div>
 
         <div className={styles.filters}>
-          {['All', 'Weddings & Events', 'Romance', 'Milestones'].map((cat) => (
+          {categories.map((cat) => (
             <button
               key={cat}
               type="button"
-              className={`${styles.filterBtn} ${category === cat ? styles.activeFilter : ''}`}
+              className={`${styles.filterBtn} ${activeCategory === cat ? styles.activeFilter : ''}`}
               onClick={() => setCategory(cat)}
             >
               {cat}
@@ -103,40 +134,51 @@ function OccasionTemplateGallery({
         </div>
       </div>
 
-      <div className={styles.grid}>
-        {filtered.map((item) => {
-          const isPicked = selectedId === item.id;
-          return (
-            <article key={item.id} className={`${styles.card} ${isPicked ? styles.pickedCard : ''}`}>
-              <div className={styles.cardTop}>
-                <span className={styles.emoji} aria-hidden="true">
-                  {item.emoji}
-                </span>
-                <span className={styles.catBadge}>{item.category}</span>
-              </div>
-              <h3 className={styles.cardTitle}>{item.title}</h3>
-              <p className={styles.cardDesc}>{item.description}</p>
-              <div className={styles.tagRow}>
-                {item.tags.map((tag) => (
-                  <span key={tag} className={styles.tag}>
-                    {tag}
+      {loading && items.length === 0 ? (
+        <div className={styles.emptyState} role="status">
+          Loading templates from database...
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className={styles.emptyState} role="status">
+          {emptyMessage}
+        </div>
+      ) : (
+        <div className={styles.grid}>
+          {filtered.map((item) => {
+            const itemId = String(item.id);
+            const isPicked = selectedId === itemId;
+            return (
+              <article key={itemId} className={`${styles.card} ${isPicked ? styles.pickedCard : ''}`}>
+                <div className={styles.cardTop}>
+                  <span className={styles.emoji} aria-hidden="true">
+                    {item.emoji}
                   </span>
-                ))}
-              </div>
-              <button
-                type="button"
-                className={styles.launchBtn}
-                onClick={() => {
-                  setSelectedId(item.id);
-                  onSelectTemplate?.(item);
-                }}
-              >
-                {isPicked ? '✓ Selected — Open Studio' : 'Use Template →'}
-              </button>
-            </article>
-          );
-        })}
-      </div>
+                  <span className={styles.catBadge}>{item.category}</span>
+                </div>
+                <h3 className={styles.cardTitle}>{item.title}</h3>
+                <p className={styles.cardDesc}>{item.description}</p>
+                <div className={styles.tagRow}>
+                  {(item.tags || []).map((tag) => (
+                    <span key={tag} className={styles.tag}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className={styles.launchBtn}
+                  onClick={() => {
+                    setSelectedId(itemId);
+                    onSelectTemplate?.(item);
+                  }}
+                >
+                  {isPicked ? '✓ Selected — Open Studio' : 'Use Template →'}
+                </button>
+              </article>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }
